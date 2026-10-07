@@ -21,6 +21,24 @@ public partial class MainPage : ContentPage
 	{
 		InitializeComponent();
 
+#if ANDROID
+		// Always on (both variants): destroys the replaced Android WebView, which is a separate known leak
+		// (BlazorWebViewHandler does not destroy it). Without this, the WebView's Context keeps the old Activity
+		// alive and masks the RootComponents.CollectionChanged retention this repro is about.
+		Android.Webkit.WebView? replacedWebView = null;
+		blazorWebView.HandlerChanging += (_, e) =>
+			replacedWebView = e.NewHandler is not null ? e.OldHandler?.PlatformView as Android.Webkit.WebView : null;
+		blazorWebView.HandlerChanged += (_, _) =>
+		{
+			Android.Webkit.WebView? webView = replacedWebView;
+			replacedWebView = null;
+			if (webView is not null)
+			{
+				new Android.OS.Handler(Android.OS.Looper.MainLooper!).PostDelayed(webView.Destroy, 3000);
+			}
+		};
+#endif
+
 #if ANDROID && APPLY_WORKAROUND
 		blazorWebView.HandlerChanging += (_, e) =>
 		{

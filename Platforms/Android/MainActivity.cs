@@ -25,7 +25,7 @@ public class MainActivity : MauiAppCompatActivity
 		// how many MainActivity instances are still reachable from managed roots.
 		_ = Task.Run(async () =>
 		{
-			await Task.Delay(TimeSpan.FromSeconds(5));
+			await Task.Delay(TimeSpan.FromSeconds(8));
 			for (int i = 0; i < 3; i++)
 			{
 				GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, blocking: true, compacting: true);
