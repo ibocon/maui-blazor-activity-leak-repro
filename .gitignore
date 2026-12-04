@@ -3,3 +3,8 @@ obj/
 .artifacts/
 *.user
 .vs/
+
+# Garden.Harness checkout link (symlink, not a submodule)
+/lib/Garden.Harness
+# Machine-local Claude Code settings
+.claude/settings.local.json
